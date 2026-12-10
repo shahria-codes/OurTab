@@ -7,6 +7,9 @@ export interface House {
     name: string;
     createdBy: string;
     createdAt?: string;
+    lastActivityAt?: string;
+    inactivityWarningSentAt?: string;
+    scheduledDeletionAt?: string;
     currency?: string;
     typeOfHouse?: 'expenses' | 'meals_and_expenses';
     mealsPerDay?: 2 | 3;

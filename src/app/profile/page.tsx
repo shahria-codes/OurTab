@@ -74,17 +74,17 @@ function ProfileContent() {
         }
     }, [searchParams]);
     const [newHouseCurrency, setNewHouseCurrency] = useState('BDT'); // local picker for Create House form
-    const [typeOfHouse, setTypeOfHouse] = useState<'expenses' | 'meals_and_expenses'>('meals_and_expenses');
+    const [typeOfHouse, setTypeOfHouse] = useState<'' | 'expenses' | 'meals_and_expenses'>('');
 
     // Sync default currency when house type changes
     React.useEffect(() => {
         if (typeOfHouse === 'meals_and_expenses') {
             setNewHouseCurrency('BDT');
-        } else {
+        } else if (typeOfHouse === 'expenses') {
             setNewHouseCurrency('EUR');
         }
     }, [typeOfHouse]);
-    const [mealsPerDay, setMealsPerDay] = useState<2 | 3>(3);
+    const [mealsPerDay, setMealsPerDay] = useState<'' | 2 | 3>('');
     const [houseName, setHouseName] = useState('');
     const [loading, setLoading] = useState(false);
     const [ibanValue, setIbanValue] = useState('');
@@ -272,6 +272,14 @@ function ProfileContent() {
 
     const handleCreateHouse = async (e: React.FormEvent) => {
         e.preventDefault();
+        if (!typeOfHouse) {
+            showToast('Please select a house type', 'error');
+            return;
+        }
+        if (typeOfHouse === 'meals_and_expenses' && !mealsPerDay) {
+            showToast('Please select meals per day', 'error');
+            return;
+        }
         setLoading(true);
         try {
             const bodyData: any = {
@@ -1541,13 +1549,37 @@ function ProfileContent() {
                                         <form id="create-house-form" onSubmit={handleCreateHouse}>
                                             <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
                                                 <TextField label="House Name" fullWidth size="small" value={houseName} onChange={(e) => setHouseName(e.target.value)} required sx={{ '& .MuiInputBase-input': { fontSize: '16px' } }} />
-                                                <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 1 }}>
-                                                    <TextField select label="House Type" value={typeOfHouse} onChange={(e) => setTypeOfHouse(e.target.value as 'expenses' | 'meals_and_expenses')} fullWidth size="small" sx={{ '& .MuiInputBase-input': { fontSize: '16px' } }}>
+                                                <Box sx={{ display: 'grid', gridTemplateColumns: typeOfHouse === 'meals_and_expenses' ? '1fr 1fr' : '1fr', gap: 1 }}>
+                                                    <TextField
+                                                        select
+                                                        required
+                                                        label="House Type"
+                                                        value={typeOfHouse}
+                                                        onChange={(e) => setTypeOfHouse(e.target.value as '' | 'expenses' | 'meals_and_expenses')}
+                                                        SelectProps={{ displayEmpty: true }}
+                                                        InputLabelProps={{ shrink: true }}
+                                                        fullWidth
+                                                        size="small"
+                                                        sx={{ '& .MuiInputBase-input': { fontSize: '16px' } }}
+                                                    >
+                                                        <MenuItem value="" disabled>Select type</MenuItem>
                                                         <MenuItem value="meals_and_expenses">Meals and Expenses</MenuItem>
                                                         <MenuItem value="expenses">Expenses only</MenuItem>
                                                     </TextField>
                                                     {typeOfHouse === 'meals_and_expenses' && (
-                                                        <TextField select label="Meals" value={mealsPerDay} onChange={(e) => setMealsPerDay(e.target.value as any)} fullWidth size="small" sx={{ '& .MuiInputBase-input': { fontSize: '16px' } }}>
+                                                        <TextField
+                                                            select
+                                                            required
+                                                            label="Meals"
+                                                            value={mealsPerDay}
+                                                            onChange={(e) => setMealsPerDay(e.target.value as '' | 2 | 3)}
+                                                            SelectProps={{ displayEmpty: true }}
+                                                            InputLabelProps={{ shrink: true }}
+                                                            fullWidth
+                                                            size="small"
+                                                            sx={{ '& .MuiInputBase-input': { fontSize: '16px' } }}
+                                                        >
+                                                            <MenuItem value="" disabled>Select</MenuItem>
                                                             <MenuItem value={2}>Two Meals</MenuItem>
                                                             <MenuItem value={3}>Three Meals</MenuItem>
                                                         </TextField>

@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { adminDb } from '@/lib/firebaseAdmin';
 import { createNotification } from '@/lib/notifications';
 import { getCurrencySymbol } from '@/utils/currency';
+import { touchHouseActivity } from '@/lib/houseCleanup';
 
 export async function POST(request: Request) {
     try {
@@ -66,6 +67,7 @@ export async function POST(request: Request) {
         }
 
         const expenseRef = await adminDb.collection('expenses').add(expenseData);
+        await touchHouseActivity(houseId);
 
         // --- Notify other house members ---
         try {
@@ -245,6 +247,9 @@ export async function DELETE(request: Request) {
         }
 
         await expenseRef.delete();
+        if (expenseData.houseId) {
+            await touchHouseActivity(expenseData.houseId);
+        }
         return NextResponse.json({ success: true });
     } catch (error) {
         console.error('Error deleting expense:', error);
@@ -287,6 +292,9 @@ export async function PATCH(request: Request) {
         if (description) updates.description = description;
 
         await expenseRef.update(updates);
+        if (expenseData.houseId) {
+            await touchHouseActivity(expenseData.houseId);
+        }
         return NextResponse.json({ success: true, ...updates });
     } catch (error) {
         console.error('Error updating expense:', error);

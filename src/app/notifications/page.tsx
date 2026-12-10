@@ -597,6 +597,19 @@ export default function NotificationsPage() {
                                             </Box>
 
                                             <Box sx={{ flex: 1, minWidth: 0 }}>
+                                                {notification.title && (
+                                                    <Typography
+                                                        variant="subtitle2"
+                                                        sx={{
+                                                            fontWeight: 800,
+                                                            color: notification.metadata?.warningType === 'inactivity_deletion' ? 'warning.dark' : 'text.primary',
+                                                            mb: 0.25,
+                                                            fontSize: '0.85rem'
+                                                        }}
+                                                    >
+                                                        {notification.title}
+                                                    </Typography>
+                                                )}
                                                 <Typography
                                                     variant="body2"
                                                     sx={{
@@ -629,6 +642,26 @@ export default function NotificationsPage() {
 
                                                 {/* Inline action buttons */}
                                                 {actionButtons}
+
+                                                {notification.metadata?.warningType === 'inactivity_deletion' && (
+                                                    <Box sx={{ mt: 1.5 }}>
+                                                        <Button
+                                                            size="small"
+                                                            variant="contained"
+                                                            color="warning"
+                                                            onClick={(e) => {
+                                                                e.stopPropagation();
+                                                                if (!notification.read && notification.id) {
+                                                                    markAsRead([notification.id]);
+                                                                }
+                                                                router.push('/expense');
+                                                            }}
+                                                            sx={{ borderRadius: '12px', textTransform: 'none', fontWeight: 700, fontSize: '0.75rem' }}
+                                                        >
+                                                            Download Expenses Documents
+                                                        </Button>
+                                                    </Box>
+                                                )}
                                             </Box>
                                         </Box>
                                     </Paper>

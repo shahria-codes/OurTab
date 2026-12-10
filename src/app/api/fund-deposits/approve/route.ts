@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { adminDb } from '@/lib/firebaseAdmin';
 import { createNotification } from '@/lib/notifications';
 import { getCurrencySymbol } from '@/utils/currency';
+import { touchHouseActivity } from '@/lib/houseCleanup';
 
 export async function POST(request: Request) {
     try {
@@ -80,6 +81,7 @@ export async function POST(request: Request) {
 
             // Delete the document entirely on rejection
             await depositRef.delete();
+            await touchHouseActivity(depositData.houseId);
             return NextResponse.json({ success: true, status: 'rejected' });
         }
 
@@ -88,6 +90,7 @@ export async function POST(request: Request) {
             approvedBy: managerEmail,
             approvedAt: new Date().toISOString()
         });
+        await touchHouseActivity(depositData.houseId);
 
         // Find and delete all pending notifications for this deposit
         try {

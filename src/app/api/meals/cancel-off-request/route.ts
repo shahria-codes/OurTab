@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { adminDb } from '@/lib/firebaseAdmin';
 import { FieldValue } from 'firebase-admin/firestore';
+import { touchHouseActivity } from '@/lib/houseCleanup';
 
 export async function POST(request: Request) {
     try {
@@ -33,6 +34,7 @@ export async function POST(request: Request) {
         }, { merge: true });
 
         await batch.commit();
+        await touchHouseActivity(houseId);
 
         return NextResponse.json({ success: true });
     } catch (error) {

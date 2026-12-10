@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { adminDb } from '@/lib/firebaseAdmin';
 import { createNotification } from '@/lib/notifications';
+import { touchHouseActivity } from '@/lib/houseCleanup';
 
 function formatMealNames(meals: string[]): string {
     const labels: Record<string, string> = { breakfast: 'Breakfast', lunch: 'Lunch', dinner: 'Dinner' };
@@ -99,6 +100,7 @@ export async function POST(request: Request) {
             }, { merge: true });
 
             // 3. Notify the new member
+            await touchHouseActivity(houseId);
             try {
                 const mealLabel = formatMealNames(mealsToApprove);
                 await createNotification({

@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { adminDb } from '@/lib/firebaseAdmin';
 import { createNotification } from '@/lib/notifications';
+import { touchHouseActivity } from '@/lib/houseCleanup';
 
 export async function POST(request: Request) {
     try {
@@ -65,6 +66,7 @@ export async function POST(request: Request) {
             batch.update(userRef, { houseId: null });
 
             await batch.commit();
+            await touchHouseActivity(houseId);
 
             // Clean up pending 'approve_leave' notifications sent to other members
             try {

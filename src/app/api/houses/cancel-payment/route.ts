@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { adminDb } from '@/lib/firebaseAdmin';
+import { touchHouseActivity } from '@/lib/houseCleanup';
 
 // POST: Cancel a pending payment — removes it entirely
 export async function POST(request: Request) {
@@ -36,6 +37,7 @@ export async function POST(request: Request) {
 
         // Delete the payment document
         await paymentRef.delete();
+        await touchHouseActivity(houseId);
 
         // Find and delete the associated payment notification
         try {

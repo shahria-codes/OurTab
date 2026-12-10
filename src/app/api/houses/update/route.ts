@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { adminDb } from '@/lib/firebaseAdmin';
+import { touchHouseActivity } from '@/lib/houseCleanup';
 
 export async function POST(request: Request) {
     try {
@@ -23,6 +24,7 @@ export async function POST(request: Request) {
         }
 
         await houseRef.update({ currency });
+        await touchHouseActivity(houseId);
 
         return NextResponse.json({ success: true, currency });
     } catch (error) {

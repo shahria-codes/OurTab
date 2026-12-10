@@ -1,26 +1,6 @@
 import { NextResponse } from 'next/server';
 import { adminDb } from '@/lib/firebaseAdmin';
-
-async function deleteHouseAndAllData(houseId: string, members: string[]) {
-    const batch = adminDb.batch();
-
-    for (const email of members) {
-        batch.update(adminDb.collection('users').doc(email), { houseId: null });
-    }
-
-    const expensesSnap = await adminDb.collection('expenses').where('houseId', '==', houseId).get();
-    expensesSnap.docs.forEach(d => batch.delete(d.ref));
-
-    const todosSnap = await adminDb.collection('shopping_todos').where('houseId', '==', houseId).get();
-    todosSnap.docs.forEach(d => batch.delete(d.ref));
-
-    const settlementsSnap = await adminDb.collection('settlements').where('houseId', '==', houseId).get();
-    settlementsSnap.docs.forEach(d => batch.delete(d.ref));
-
-    batch.delete(adminDb.collection('houses').doc(houseId));
-
-    await batch.commit();
-}
+import { deleteHouseAndAllData } from '@/lib/houseCleanup';
 
 export async function POST(request: Request) {
     try {

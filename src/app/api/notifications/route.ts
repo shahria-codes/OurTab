@@ -34,8 +34,15 @@ export async function GET(request: Request) {
             const createdAt = data.createdAt || '';
             const isRead = data.read || false;
 
-            // Delete logic: read > 12h, unread > 2 days
-            const shouldDelete = isRead ? createdAt < twelveHoursAgo : createdAt < twoDaysAgo;
+            const isActiveDeletionWarning =
+                data.metadata?.warningType === 'inactivity_deletion' &&
+                data.metadata?.scheduledDeletionAt &&
+                new Date(data.metadata.scheduledDeletionAt).getTime() > now.getTime();
+
+            // Delete logic: read > 12h, unread > 2 days (preserve active 7-day deletion warnings)
+            const shouldDelete = isActiveDeletionWarning
+                ? false
+                : (isRead ? createdAt < twelveHoursAgo : createdAt < twoDaysAgo);
 
             if (shouldDelete) {
                 toDeleteIds.push(doc.id);

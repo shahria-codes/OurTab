@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { adminDb } from '@/lib/firebaseAdmin';
 import { createNotification } from '@/lib/notifications';
+import { touchHouseActivity } from '@/lib/houseCleanup';
 
 export async function GET(request: Request) {
     const { searchParams } = new URL(request.url);
@@ -76,6 +77,7 @@ export async function POST(request: Request) {
         }
 
         await batch.commit();
+        await touchHouseActivity(houseId);
 
         // Notify other house members (once for the whole batch)
         try {
@@ -194,6 +196,7 @@ export async function PATCH(request: Request) {
                 completedAt: null,
                 completedBy: null
             });
+            if (currentData.houseId) await touchHouseActivity(currentData.houseId);
             return NextResponse.json({ success: true, isCompleted: false });
         }
 
@@ -205,6 +208,7 @@ export async function PATCH(request: Request) {
         if (expenseId) updates.expenseId = expenseId;
 
         await todoRef.update(updates);
+        if (currentData.houseId) await touchHouseActivity(currentData.houseId);
         return NextResponse.json({ success: true, ...updates });
     } catch (error) {
         console.error('Error updating expense todo:', error);
@@ -251,7 +255,9 @@ export async function DELETE(request: Request) {
             }
         }
 
+        const houseIdToTouch = todoSnap.exists ? todoSnap.data()?.houseId : null;
         await todoRef.delete();
+        if (houseIdToTouch) await touchHouseActivity(houseIdToTouch);
         return NextResponse.json({ success: true });
     } catch (error) {
         console.error('Error deleting expense todo:', error);

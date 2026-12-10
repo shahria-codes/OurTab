@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { adminDb } from '@/lib/firebaseAdmin';
 import { createNotification } from '@/lib/notifications';
+import { touchHouseActivity } from '@/lib/houseCleanup';
 
 export async function POST(request: Request) {
     try {
@@ -61,6 +62,7 @@ export async function POST(request: Request) {
 
         if (Object.keys(memberDataToUpdate).length > 0 || updates.memberDetails[userEmail]) {
             await houseRef.set(updates, { merge: true });
+            await touchHouseActivity(houseId);
 
             // Send notification if someone was made manager
             if (role === 'manager' && targetEmail !== userEmail) {

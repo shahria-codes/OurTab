@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { adminDb } from '@/lib/firebaseAdmin';
 import { FieldValue } from 'firebase-admin/firestore';
 import { createNotification } from '@/lib/notifications';
+import { touchHouseActivity } from '@/lib/houseCleanup';
 
 export async function POST(request: Request) {
     try {
@@ -112,6 +113,7 @@ export async function POST(request: Request) {
             }, { merge: true });
 
             await batch.commit();
+            await touchHouseActivity(houseId);
             // Silent return for managers - no notification needed for self
             return NextResponse.json({ success: true, autoApproved: true, offFromDate });
         }
@@ -138,6 +140,7 @@ export async function POST(request: Request) {
         }, { merge: true });
 
         await batch.commit();
+        await touchHouseActivity(houseId);
 
         // Notify managers
         try {

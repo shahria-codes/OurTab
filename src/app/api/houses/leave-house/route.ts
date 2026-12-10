@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { adminDb } from '@/lib/firebaseAdmin';
 import { createNotification } from '@/lib/notifications';
+import { touchHouseActivity } from '@/lib/houseCleanup';
 
 export async function POST(request: Request) {
     try {
@@ -85,6 +86,7 @@ export async function POST(request: Request) {
             };
 
             await houseRef.update({ leaveRequests });
+            await touchHouseActivity(houseId);
 
             // Notify everyone else that user requested to leave
             try {

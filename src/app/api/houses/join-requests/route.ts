@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { adminDb } from '@/lib/firebaseAdmin';
 import { FieldValue } from 'firebase-admin/firestore';
 import { createNotification } from '@/lib/notifications';
+import { touchHouseActivity } from '@/lib/houseCleanup';
 
 export async function GET(request: Request) {
     const { searchParams } = new URL(request.url);
@@ -95,6 +96,7 @@ export async function POST(request: Request) {
 
             // 3. Delete request
             await requestRef.delete();
+            await touchHouseActivity(houseId);
 
             // 4. Notify new member and existing members
             try {
@@ -206,6 +208,7 @@ export async function POST(request: Request) {
                 pendingHouseStatus: FieldValue.delete(),
                 pendingHouseName: FieldValue.delete()
             });
+            await touchHouseActivity(houseId);
 
             return NextResponse.json({ success: true, message: 'Invitation accepted!' });
         } else if (action === 'decline_invite') {

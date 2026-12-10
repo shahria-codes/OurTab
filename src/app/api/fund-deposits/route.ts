@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { adminDb } from '@/lib/firebaseAdmin';
 import { createNotification } from '@/lib/notifications';
 import { getCurrencySymbol } from '@/utils/currency';
+import { touchHouseActivity } from '@/lib/houseCleanup';
 
 export async function POST(request: Request) {
     try {
@@ -36,6 +37,7 @@ export async function POST(request: Request) {
         };
 
         const docRef = await adminDb.collection('fundDeposits').add(newDeposit);
+        await touchHouseActivity(houseId);
 
         // Only notify other managers if the deposit is pending (i.e., submitter is not a manager)
         if (!isManager) {
@@ -158,6 +160,7 @@ export async function DELETE(request: Request) {
         }
 
         await depositRef.delete();
+        await touchHouseActivity(depositData.houseId);
 
         // Find and delete any notifications related to this deposit
         try {

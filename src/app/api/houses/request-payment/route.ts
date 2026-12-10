@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { adminDb } from '@/lib/firebaseAdmin';
 import { createNotification } from '@/lib/notifications';
 import { getCurrencySymbol } from '@/utils/currency';
+import { touchHouseActivity } from '@/lib/houseCleanup';
 
 // POST: Create a payment request (payer → receiver)
 export async function POST(request: Request) {
@@ -47,6 +48,7 @@ export async function POST(request: Request) {
         };
 
         await newPaymentRef.set(newPayment);
+        await touchHouseActivity(houseId);
 
         // Notify the receiver
         try {

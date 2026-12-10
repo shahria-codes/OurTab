@@ -1,32 +1,7 @@
 import { NextResponse } from 'next/server';
 import { adminDb } from '@/lib/firebaseAdmin';
 import { createNotification } from '@/lib/notifications';
-
-async function deleteHouseAndAllData(houseId: string, members: string[]) {
-    const batch = adminDb.batch();
-
-    // 1. Clear houseId from all members
-    for (const email of members) {
-        batch.update(adminDb.collection('users').doc(email), { houseId: null });
-    }
-
-    // 2. Delete all expenses for this house
-    const expensesSnap = await adminDb.collection('expenses').where('houseId', '==', houseId).get();
-    expensesSnap.docs.forEach(d => batch.delete(d.ref));
-
-    // 3. Delete all shopping todos for this house
-    const todosSnap = await adminDb.collection('shopping_todos').where('houseId', '==', houseId).get();
-    todosSnap.docs.forEach(d => batch.delete(d.ref));
-
-    // 4. Delete all settlements for this house
-    const settlementsSnap = await adminDb.collection('settlements').where('houseId', '==', houseId).get();
-    settlementsSnap.docs.forEach(d => batch.delete(d.ref));
-
-    // 5. Delete the house doc
-    batch.delete(adminDb.collection('houses').doc(houseId));
-
-    await batch.commit();
-}
+import { deleteHouseAndAllData, touchHouseActivity } from '@/lib/houseCleanup';
 
 export async function POST(request: Request) {
     try {
@@ -57,7 +32,8 @@ export async function POST(request: Request) {
             },
             currency: currency || 'USD',
             typeOfHouse: typeOfHouse || 'expenses',
-            createdAt: new Date().toISOString()
+            createdAt: new Date().toISOString(),
+            lastActivityAt: new Date().toISOString()
         };
 
         if (typeOfHouse === 'meals_and_expenses') {
@@ -195,6 +171,7 @@ export async function PATCH(request: Request) {
         }
 
         await houseRef.update(safeUpdates);
+        await touchHouseActivity(houseId);
 
         // Notify members if meal window changed
         if (updatedBy && (safeUpdates.mealUpdateWindowStart || safeUpdates.mealUpdateWindowEnd)) {

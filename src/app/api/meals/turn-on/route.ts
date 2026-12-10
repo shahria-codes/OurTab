@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { adminDb } from '@/lib/firebaseAdmin';
 import { FieldValue } from 'firebase-admin/firestore';
 import { createNotification } from '@/lib/notifications';
+import { touchHouseActivity } from '@/lib/houseCleanup';
 
 /**
  * Given an offFromDate (YYYY-MM-DD) and the meal config, backfill explicit
@@ -151,6 +152,7 @@ export async function POST(request: Request) {
         }, { merge: true });
 
         await batch.commit();
+        await touchHouseActivity(houseId);
 
         // Notify managers that user is back on
         try {

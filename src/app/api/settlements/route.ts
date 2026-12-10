@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { adminDb } from '@/lib/firebaseAdmin';
 import { createNotification } from '@/lib/notifications';
+import { touchHouseActivity } from '@/lib/houseCleanup';
 
 export async function POST(request: Request) {
     try {
@@ -23,6 +24,7 @@ export async function POST(request: Request) {
         };
 
         await adminDb.collection('settlements').doc(settlementId).set(settlementData);
+        await touchHouseActivity(houseId);
 
         // Notify house members
         try {

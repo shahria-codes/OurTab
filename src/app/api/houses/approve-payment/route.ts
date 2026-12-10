@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { adminDb } from '@/lib/firebaseAdmin';
 import { createNotification } from '@/lib/notifications';
 import { getCurrencySymbol } from '@/utils/currency';
+import { touchHouseActivity } from '@/lib/houseCleanup';
 
 interface PendingPayment {
     id: string;
@@ -72,6 +73,7 @@ export async function POST(request: Request) {
 
         // Delete the payment from the subcollection — it's now safely recorded as an expense
         await paymentRef.delete();
+        await touchHouseActivity(houseId);
 
         // Notify the sender
         try {

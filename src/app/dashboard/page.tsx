@@ -734,6 +734,31 @@ export default function Dashboard() {
                         Overview of your household finances and expenses
                     </Typography>
 
+                    {house?.scheduledDeletionAt && (
+                        <Alert
+                            severity="warning"
+                            sx={{
+                                mb: 3,
+                                borderRadius: 3,
+                                alignItems: 'center',
+                            }}
+                            action={
+                                <Button
+                                    color="warning"
+                                    variant="contained"
+                                    size="small"
+                                    onClick={() => router.push('/expense')}
+                                    sx={{ textTransform: 'none', fontWeight: 700, borderRadius: 2, whiteSpace: 'nowrap' }}
+                                >
+                                    Download Expenses
+                                </Button>
+                            }
+                        >
+                            This house has been unused for a long time and will be automatically deleted with all its data on{' '}
+                            <strong>{formatDateLocale(new Date(house.scheduledDeletionAt))}</strong>. Please download all expenses documents before then.
+                        </Alert>
+                    )}
+
                     {/* Month Navigator - Premium Glass Style */}
                     <Paper className="glass" sx={{
                         display: 'flex',

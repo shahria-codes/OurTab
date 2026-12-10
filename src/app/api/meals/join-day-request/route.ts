@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { adminDb } from '@/lib/firebaseAdmin';
 import { createNotification } from '@/lib/notifications';
+import { touchHouseActivity } from '@/lib/houseCleanup';
 
 // Returns which meals are eligible based on minutes-since-midnight of the join time (UTC)
 function getEligibleMeals(joinHour: number, joinMin: number, mealsPerDay: number): string[] {
@@ -119,6 +120,7 @@ export async function POST(request: Request) {
                 },
                 updatedAt: new Date().toISOString()
             }, { merge: true });
+            await touchHouseActivity(houseId);
 
             return NextResponse.json({ success: true, autoApproved: true });
         }
@@ -134,6 +136,7 @@ export async function POST(request: Request) {
                 }
             }
         }, { merge: true });
+        await touchHouseActivity(houseId);
 
         // Notify all other managers
         try {
